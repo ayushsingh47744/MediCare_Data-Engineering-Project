@@ -1,5 +1,6 @@
 # Virtual Environment
 venv/
+.venv/
 
 # Environment Variables
 .env
@@ -8,15 +9,20 @@ venv/
 __pycache__/
 *.pyc
 
-# Dataset
+# Local Dataset
 data/
+
+# Logs
+logs/
+*.log
+
+# AWS Credentials
+.aws/
+credentials
 
 # IDE
 .vscode/
 .idea/
-
-# Logs
-*.log
 
 # Operating System
 .DS_Store
