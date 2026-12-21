@@ -1,0 +1,16 @@
+Column_Name,Data_Type,Total_Records,Null_Count,Non_Null_Count,Unique_Count,Null_Percentage
+Name,str,55500,0,55500,49992,0.0
+Age,int64,55500,0,55500,77,0.0
+Gender,str,55500,0,55500,2,0.0
+Blood Type,str,55500,0,55500,8,0.0
+Medical Condition,str,55500,0,55500,6,0.0
+Date of Admission,str,55500,0,55500,1827,0.0
+Doctor,str,55500,0,55500,40341,0.0
+Hospital,str,55500,0,55500,39876,0.0
+Insurance Provider,str,55500,0,55500,5,0.0
+Billing Amount,float64,55500,0,55500,50000,0.0
+Room Number,int64,55500,0,55500,400,0.0
+Admission Type,str,55500,0,55500,3,0.0
+Discharge Date,str,55500,0,55500,1856,0.0
+Medication,str,55500,0,55500,5,0.0
+Test Results,str,55500,0,55500,3,0.0
