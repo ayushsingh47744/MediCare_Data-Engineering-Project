@@ -1,5 +1,7 @@
 # Import Required Libraries
 
+import os
+import hmac
 import streamlit as st
 import plotly.express as px
 import pandas as pd
@@ -37,7 +39,7 @@ def render_monitoring():
 
         if st.button(
             "Refresh Monitoring",
-            use_container_width=True
+            width="stretch"
         ):
 
             st.cache_data.clear()
@@ -46,19 +48,57 @@ def render_monitoring():
 
     with col2:
 
-        confirmed = st.checkbox(
-            "Confirm AWS validation execution"
+        # Admin Password Protection
+
+        admin_password = os.getenv(
+            "ADMIN_PASSWORD", ""
         )
+
+        entered_password = st.text_input(
+            "Admin Password",
+            type="password",
+            placeholder="Enter admin password",
+            key="monitoring_admin_password"
+        )
+
+        is_admin = bool(admin_password) and hmac.compare_digest(
+            entered_password.encode("utf-8"),
+            admin_password.encode("utf-8")
+        )
+
+        if is_admin:
+
+            st.success("Admin access granted.")
+
+        else:
+
+            st.caption(
+                "Only authorized administrators "
+                "can execute the validation pipeline."
+            )
+
+
+        # Pipeline Execution Confirmation
+
+        confirmed = st.checkbox(
+            "Confirm AWS validation execution",
+            disabled=not is_admin,
+            key="monitoring_execution_confirmation"
+        )
+
+
+        # Protected Pipeline Execution
 
         if st.button(
             "Run Validation Pipeline",
-            use_container_width=True,
-            disabled=not confirmed
-        ):
+            width="stretch",
+            disabled=not (confirmed and is_admin),
+            key="monitoring_run_pipeline"
+        ) and confirmed and is_admin:
 
             try:
 
-                execution_arn = start_pipeline()
+                execution_arn = start_pipeline(entered_password)
 
                 st.success(
                     "Validation pipeline started."
@@ -66,9 +106,12 @@ def render_monitoring():
 
                 st.code(execution_arn)
 
-            except Exception as error:
+            except Exception:
 
-                st.error(str(error))
+                st.error(
+                    "Unable to start the validation pipeline. "
+                    "Please check AWS configuration."
+                )
 
 
     st.divider()
@@ -180,7 +223,11 @@ def render_monitoring():
 
             st.plotly_chart(
                 fig,
-                use_container_width=True
+                width="stretch",
+                config={
+                    "displaylogo": False,
+                    "scrollZoom": False
+                }
             )
 
         with col2:
@@ -203,7 +250,11 @@ def render_monitoring():
 
             st.plotly_chart(
                 fig,
-                use_container_width=True
+                width="stretch",
+                config={
+                    "displaylogo": False,
+                    "scrollZoom": False
+                }
             )
 
 
@@ -213,7 +264,7 @@ def render_monitoring():
 
         st.dataframe(
             executions.drop(columns=["ARN"]),
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -238,7 +289,9 @@ def render_monitoring():
 
             if details.get("error"):
 
-                st.error(details["error"])
+                st.error(
+                    "This execution encountered an error."
+                )
 
             history = get_execution_history(
                 selected_arn
@@ -246,7 +299,7 @@ def render_monitoring():
 
             st.dataframe(
                 history,
-                use_container_width=True,
+                width="stretch",
                 hide_index=True
             )
 
@@ -299,7 +352,7 @@ def render_monitoring():
 
         st.dataframe(
             files.drop(columns=["S3 Key"]),
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
