@@ -1,6 +1,7 @@
 # Import Required Libraries
 
 import os
+import hmac
 import boto3
 import pandas as pd
 import streamlit as st
@@ -157,14 +158,36 @@ def get_gold_files():
     return pd.DataFrame(records)
 
 
-# Trigger AWS Validation Pipeline
+# Trigger AWS Validation Pipeline with Admin Authentication
 
-def start_pipeline():
+def start_pipeline(password=""):
+
+    admin_password = os.getenv(
+        "ADMIN_PASSWORD", ""
+    )
+
+
+    # Backend Admin Password Verification
+
+    if not admin_password or not hmac.compare_digest(
+        password.encode("utf-8"),
+        admin_password.encode("utf-8")
+    ):
+
+        raise PermissionError(
+            "Unauthorized pipeline execution."
+        )
+
+
+    # Start AWS Step Functions Execution
 
     response = sfn.start_execution(
         stateMachineArn=STATE_MACHINE_ARN,
         input="{}"
     )
+
+
+    # Clear Execution Cache
 
     get_executions.clear()
 
