@@ -1,0 +1,593 @@
+/* ==========================================
+   MEDICARE ANALYTICS - GLOBAL THEME
+========================================== */
+
+:root {
+    --background: #080F1C;
+    --sidebar: #101827;
+    --card: #111C2E;
+    --border: #243247;
+    --primary: #14B8A6;
+    --accent: #2DD4BF;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+}
+
+.stApp {
+    background: var(--background);
+    color: var(--text);
+}
+
+
+/* ==========================================
+   MAIN PAGE LAYOUT
+========================================== */
+
+[data-testid="stMainBlockContainer"],
+section.main .block-container {
+    padding-top: 2.8rem !important;
+    padding-bottom: 0.6rem !important;
+    padding-left: 1.2rem !important;
+    padding-right: 1.2rem !important;
+    max-width: 100% !important;
+}
+
+[data-testid="stMainBlockContainer"] 
+[data-testid="stVerticalBlock"] {
+    gap: 1rem !important;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+
+/* ==========================================
+   SIDEBAR BACKGROUND
+========================================== */
+
+[data-testid="stSidebar"] {
+    background: var(--sidebar);
+    border-right: 1px solid var(--border);
+}
+
+[data-testid="stSidebarContent"] {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+[data-testid="stSidebarHeader"] {
+    padding: 4px 12px !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    margin-bottom: 0 !important;
+}
+
+
+/* ==========================================
+   SIDEBAR SPACING
+========================================== */
+
+[data-testid="stSidebarUserContent"] {
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.4rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+}
+
+[data-testid="stSidebar"] .block-container {
+    padding: 0.5rem 1rem !important;
+}
+
+[data-testid="stSidebar"] 
+[data-testid="stVerticalBlock"] {
+    gap: 0.5rem !important;
+}
+
+[data-testid="stSidebar"] 
+[data-testid="stElementContainer"] {
+    margin: 0 !important;
+}
+
+[data-testid="stSidebar"] iframe {
+    margin: 0 !important;
+    display: block;
+}
+
+
+/* ==========================================
+   SIDEBAR BRANDING
+========================================== */
+
+.sidebar-brand {
+    margin: 0 0 10px 0 !important;
+    padding: 0 !important;
+}
+
+.sidebar-brand h2 {
+    color: var(--text);
+    font-size: 24px !important;
+    font-weight: 700;
+    line-height: 1.4 !important;
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+}
+
+.sidebar-brand p {
+    color: var(--muted);
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+[data-testid="stSidebar"] h2 {
+    font-size: 24px !important;
+    line-height: 1.4 !important;
+    padding: 0 !important;
+    margin-bottom: 5px !important;
+}
+
+[data-testid="stSidebar"] p {
+    line-height: 1.5 !important;
+}
+
+[data-testid="stSidebar"] hr {
+    margin: 0.5rem 0 !important;
+}
+
+
+/* ==========================================
+   DASHBOARD HEADER
+========================================== */
+
+.dashboard-header {
+    background: linear-gradient(
+        110deg,
+        #111C2E,
+        #103B40
+    );
+
+    border: 1px solid #244650;
+    border-radius: 12px;
+
+    padding: 14px 20px !important;
+
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+}
+
+.dashboard-header h1 {
+    color: var(--text);
+    font-size: 28px !important;
+    font-weight: 700;
+    line-height: 1.4 !important;
+
+    margin: 0 0 6px 0 !important;
+    padding: 0 !important;
+}
+
+.dashboard-header p {
+    color: var(--muted);
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+
+    margin: 4px 0 0 0 !important;
+    padding: 0 !important;
+}
+
+
+/* ==========================================
+   MAIN PAGE HEADINGS
+========================================== */
+
+h1, h2, h3, h4 {
+    color: var(--text);
+    font-weight: 600;
+}
+
+[data-testid="stMainBlockContainer"] h1 {
+    font-size: 30px;
+    line-height: 1.4;
+}
+
+[data-testid="stMainBlockContainer"] h2 {
+    font-size: 25px;
+    line-height: 1.4 !important;
+
+    padding-top: 0.4rem !important;
+    padding-bottom: 0.6rem !important;
+}
+
+[data-testid="stMainBlockContainer"] h3 {
+    font-size: 20px;
+    line-height: 1.4 !important;
+
+    padding-top: 0.3rem !important;
+    padding-bottom: 0.5rem !important;
+}
+
+[data-testid="stMarkdownContainer"] p {
+    line-height: 1.6;
+}
+
+
+/* ==========================================
+   KPI CARDS
+========================================== */
+
+[data-testid="stMetric"] {
+    background: linear-gradient(
+        145deg,
+        #142034,
+        #111827
+    );
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 12px 16px !important;
+    min-height: 88px !important;
+
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+[data-testid="stMetric"]:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 4px 16px rgba(20, 184, 166, 0.10);
+}
+
+[data-testid="stMetricLabel"] {
+    color: var(--muted) !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+    margin-bottom: 5px !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--accent) !important;
+    font-size: 27px !important;
+    font-weight: 700;
+    line-height: 1.3 !important;
+}
+
+[data-testid="stMetricDelta"] {
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   COLUMN SPACING
+========================================== */
+
+[data-testid="stHorizontalBlock"] {
+    gap: 1rem !important;
+}
+
+[data-testid="stColumn"] {
+    min-width: 0;
+}
+
+
+/* ==========================================
+   INTERACTIVE CHART CONTAINERS
+========================================== */
+
+[data-testid="stPlotlyChart"] {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    padding: 8px !important;
+
+    overflow: hidden;
+
+    transition: border-color 0.2s ease;
+}
+
+[data-testid="stPlotlyChart"]:hover {
+    border-color: #36566A;
+}
+
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.stButton > button,
+.stDownloadButton > button {
+    background: #0F766E;
+    color: #FFFFFF;
+
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    min-height: 36px;
+    padding: 7px 14px;
+
+    transition: all 0.2s ease;
+}
+
+.stButton > button:hover,
+.stDownloadButton > button:hover {
+    background: #0D9488;
+    color: #FFFFFF;
+
+    border-color: #5EEAD4;
+
+    box-shadow:
+        0 3px 12px rgba(20, 184, 166, 0.15);
+}
+
+.stButton > button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* ==========================================
+   SIDEBAR BUTTONS
+========================================== */
+
+[data-testid="stSidebar"] .stButton > button {
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    margin: 0 !important;
+    font-size: 13px !important;
+}
+
+
+/* ==========================================
+   SELECTBOX AND MULTISELECT
+========================================== */
+
+[data-baseweb="select"] > div {
+    background: var(--card);
+    border-color: #334155;
+    border-radius: 8px;
+    min-height: 38px;
+}
+
+[data-baseweb="select"] > div:hover {
+    border-color: var(--primary);
+}
+
+[data-testid="stSelectbox"] label,
+[data-testid="stMultiSelect"] label,
+[data-testid="stSlider"] label {
+    color: var(--text);
+    font-size: 13px;
+    margin-bottom: 4px;
+}
+
+
+/* ==========================================
+   TEXT INPUT
+========================================== */
+
+[data-testid="stTextInput"] input {
+    background: var(--card);
+    color: var(--text);
+
+    border-radius: 8px;
+}
+
+
+/* ==========================================
+   EXPANDABLE SECTIONS
+========================================== */
+
+[data-testid="stExpander"] {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+[data-testid="stExpander"] summary {
+    padding: 10px 12px !important;
+    font-size: 13px;
+}
+
+[data-testid="stExpander"] summary:hover {
+    color: var(--accent);
+}
+
+[data-testid="stSidebar"] 
+[data-testid="stExpander"] summary {
+    padding: 7px 10px !important;
+    font-size: 12px;
+}
+
+
+/* ==========================================
+   DATA TABLES
+========================================== */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+[data-testid="stTable"] {
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+
+/* ==========================================
+   TABS
+========================================== */
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    background: var(--card);
+
+    border-radius: 7px 7px 0 0;
+
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.stTabs [aria-selected="true"] {
+    color: var(--accent) !important;
+}
+
+
+/* ==========================================
+   STATUS AND ALERT MESSAGES
+========================================== */
+
+[data-testid="stAlert"] {
+    border-radius: 8px;
+}
+
+[data-testid="stSidebar"] 
+[data-testid="stAlert"] {
+    padding: 6px 10px !important;
+    margin: 0 !important;
+}
+
+[data-testid="stSidebar"] 
+[data-testid="stAlert"] p {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+}
+
+
+/* ==========================================
+   CAPTIONS
+========================================== */
+
+[data-testid="stCaptionContainer"] {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+[data-testid="stSidebar"] 
+[data-testid="stCaptionContainer"] {
+    font-size: 11px !important;
+    margin: 0 !important;
+    line-height: 1.5 !important;
+}
+
+
+/* ==========================================
+   DIVIDERS
+========================================== */
+
+hr {
+    border-color: var(--border) !important;
+    margin: 0.7rem 0 !important;
+}
+
+
+/* ==========================================
+   DASHBOARD FOOTER
+========================================== */
+
+.dashboard-footer {
+    color: #64748B;
+    text-align: center;
+
+    font-size: 11px;
+    line-height: 1.5;
+
+    padding: 4px !important;
+    margin: 0 !important;
+}
+
+
+/* ==========================================
+   SCROLLBAR STYLING
+========================================== */
+
+::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: #334155;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #64748B;
+}
+
+
+/* ==========================================
+   RESPONSIVE - SMALL LAPTOPS
+========================================== */
+
+@media (max-width: 1200px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding-left: 0.9rem !important;
+        padding-right: 0.9rem !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 23px !important;
+    }
+
+    [data-testid="stMetric"] {
+        padding: 10px 12px !important;
+    }
+}
+
+
+/* ==========================================
+   RESPONSIVE - MOBILE DEVICES
+========================================== */
+
+@media (max-width: 768px) {
+
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 2.8rem !important;
+        padding-bottom: 0.5rem !important;
+        padding-left: 0.7rem !important;
+        padding-right: 0.7rem !important;
+    }
+
+    .dashboard-header {
+        padding: 12px 14px !important;
+    }
+
+    .dashboard-header h1 {
+        font-size: 23px !important;
+    }
+
+    .dashboard-header p {
+        font-size: 12px !important;
+    }
+
+    [data-testid="stMetricValue"] {
+        font-size: 21px !important;
+    }
+
+    [data-testid="stMetricLabel"] {
+        font-size: 12px !important;
+    }
+
+    [data-testid="stHorizontalBlock"] {
+        gap: 0.7rem !important;
+    }
+}
