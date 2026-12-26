@@ -1,4 +1,4 @@
-# ==========================================
+﻿# ==========================================
 # IMPORT REQUIRED LIBRARIES
 # ==========================================
 
@@ -248,6 +248,7 @@ def bar_chart(df, x, y, title, height=380):
 # ==========================================
 
 def horizontal_chart(df, x, y, title, height=380):
+    x, y = y, x
 
     if df.empty:
 
@@ -272,9 +273,8 @@ def horizontal_chart(df, x, y, title, height=380):
 
         title=title,
 
-        color=x,
-
-        color_continuous_scale=HORIZONTAL_GRADIENT,
+        color=y,
+        color_discrete_sequence=px.colors.qualitative.Plotly,
 
         text=x,
 
@@ -319,7 +319,11 @@ def horizontal_chart(df, x, y, title, height=380):
     fig.update_xaxes(
         showgrid=True,
         gridcolor=GRID_COLOR,
-        rangemode="tozero"
+        rangemode="tozero",
+        range=[
+            min(0, float(chart_df[x].min()) * 1.25),
+            max(1, float(chart_df[x].max()) * 1.30)
+        ]
     )
 
     fig.update_yaxes(
@@ -709,11 +713,8 @@ def dynamic_analytics(df, title):
         horizontal_chart(
 
             chart_df,
-
-            metric,
-
             category,
-
+            metric,
             title
         )
 
@@ -748,3 +749,4 @@ def dynamic_analytics(df, title):
 
                 "Category Comparison"
             )
+
