@@ -1,4 +1,4 @@
-# Import Required Libraries
+﻿# Import Required Libraries
 
 import os
 import pandas as pd
@@ -58,7 +58,21 @@ def run_query(query):
 
         data = cursor.fetchall()
 
-        return pd.DataFrame(data, columns=columns)
+        df = pd.DataFrame(data, columns=columns)
+
+        numeric_types = {
+            "tinyint", "smallint", "integer", "int",
+            "bigint", "float", "real", "double", "decimal"
+        }
+
+        for column in cursor.description:
+            name = column[0]
+            dtype = str(column[1]).lower().split("(")[0]
+
+            if dtype in numeric_types:
+                df[name] = pd.to_numeric(df[name], errors="raise")
+
+        return df
 
     finally:
 
