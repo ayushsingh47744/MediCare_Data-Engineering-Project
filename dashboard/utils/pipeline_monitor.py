@@ -1,4 +1,4 @@
-# Import Required Libraries
+﻿# Import Required Libraries
 
 import os
 import hmac
@@ -158,7 +158,7 @@ def get_gold_files():
     return pd.DataFrame(records)
 
 
-# Trigger AWS Validation Pipeline with Admin Authentication
+# Trigger AWS ETL Pipeline with Admin Authentication
 
 def start_pipeline(password=""):
 

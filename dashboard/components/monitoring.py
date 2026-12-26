@@ -1,4 +1,4 @@
-# Import Required Libraries
+﻿# Import Required Libraries
 
 import os
 import hmac
@@ -74,14 +74,14 @@ def render_monitoring():
 
             st.caption(
                 "Only authorized administrators "
-                "can execute the validation pipeline."
+                "can execute the ETL pipeline."
             )
 
 
         # Pipeline Execution Confirmation
 
         confirmed = st.checkbox(
-            "Confirm AWS validation execution",
+            "Confirm AWS ETL execution",
             disabled=not is_admin,
             key="monitoring_execution_confirmation"
         )
@@ -90,7 +90,7 @@ def render_monitoring():
         # Protected Pipeline Execution
 
         if st.button(
-            "Run Validation Pipeline",
+            "Run ETL Pipeline",
             width="stretch",
             disabled=not (confirmed and is_admin),
             key="monitoring_run_pipeline"
@@ -101,7 +101,7 @@ def render_monitoring():
                 execution_arn = start_pipeline(entered_password)
 
                 st.success(
-                    "Validation pipeline started."
+                    "ETL pipeline started."
                 )
 
                 st.code(execution_arn)
@@ -109,7 +109,7 @@ def render_monitoring():
             except Exception:
 
                 st.error(
-                    "Unable to start the validation pipeline. "
+                    "Unable to start the ETL pipeline. "
                     "Please check AWS configuration."
                 )
 
@@ -179,7 +179,7 @@ def render_monitoring():
         elif latest["Status"] == "RUNNING":
 
             st.info(
-                "Validation pipeline is currently running."
+                "ETL pipeline is currently running."
             )
 
         else:
