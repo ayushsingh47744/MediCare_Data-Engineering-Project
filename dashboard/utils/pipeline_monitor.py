@@ -179,6 +179,19 @@ def start_pipeline(password=""):
         )
 
 
+    # Check for Existing Running Execution
+
+    running = sfn.list_executions(
+        stateMachineArn=STATE_MACHINE_ARN,
+        statusFilter="RUNNING",
+        maxResults=1
+    )
+
+    if running.get("executions"):
+        raise RuntimeError(
+            "An ETL pipeline is already running."
+        )
+
     # Start AWS Step Functions Execution
 
     response = sfn.start_execution(
@@ -192,3 +205,4 @@ def start_pipeline(password=""):
     get_executions.clear()
 
     return response["executionArn"]
+

@@ -106,6 +106,10 @@ def render_monitoring():
 
                 st.code(execution_arn)
 
+            except RuntimeError as error:
+
+                st.warning(str(error))
+
             except Exception:
 
                 st.error(
@@ -445,4 +449,5 @@ def render_monitoring():
     else:
 
         st.warning("No Athena KPI data found.")
+
 
