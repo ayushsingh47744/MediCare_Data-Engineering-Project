@@ -1,0 +1,85 @@
+﻿{
+  "Comment": "MediCare Healthcare ETL Pipeline",
+  "QueryLanguage": "JSONata",
+  "StartAt": "Generate Run ID",
+  "States": {
+    "Generate Run ID": {
+      "Type": "Pass",
+      "Assign": {
+        "runId": "{% $lowercase($replace($uuid(), '-', '')) %}"
+      },
+      "Next": "Bronze To Silver"
+    },
+    "Bronze To Silver": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Arguments": {
+        "JobName": "MediCare_Bronze_To_Silver",
+        "Arguments": {
+          "--RUN_ID": "{% $runId %}"
+        }
+      },
+      "TimeoutSeconds": 1200,
+      "Next": "Silver To Gold",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "Notify Failure"
+        }
+      ]
+    },
+    "Silver To Gold": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::glue:startJobRun.sync",
+      "Arguments": {
+        "JobName": "MediCare_Silver_To_Gold",
+        "Arguments": {
+          "--RUN_ID": "{% $runId %}"
+        }
+      },
+      "TimeoutSeconds": 1200,
+      "Next": "Pipeline Completed",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "Notify Failure"
+        }
+      ]
+    },
+    "Notify Failure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::sns:publish",
+      "Arguments": {
+        "TopicArn": "arn:aws:sns:ap-southeast-2:154458646344:MediCare-Pipeline-Alerts",
+        "Subject": "MediCare ETL Pipeline Failed",
+        "Message": "{% 'MediCare pipeline failed. Run ID: ' & $runId & '. Check Step Functions execution history.' %}"
+      },
+      "Next": "Pipeline Failed",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "Next": "Pipeline Failed"
+        }
+      ]
+    },
+    "Pipeline Completed": {
+      "Type": "Succeed",
+      "Output": {
+        "status": "SUCCESS",
+        "run_id": "{% $runId %}",
+        "message": "MediCare ETL completed successfully"
+      }
+    },
+    "Pipeline Failed": {
+      "Type": "Fail",
+      "Error": "MediCarePipelineError",
+      "Cause": "ETL processing failed"
+    }
+  }
+}
