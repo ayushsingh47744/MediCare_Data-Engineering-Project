@@ -173,7 +173,7 @@ def render_monitoring():
         if latest["Status"] == "SUCCEEDED":
 
             st.success(
-                "Latest AWS validation completed successfully."
+                "Latest AWS ETL pipeline completed successfully."
             )
 
         elif latest["Status"] == "RUNNING":
@@ -445,3 +445,4 @@ def render_monitoring():
     else:
 
         st.warning("No Athena KPI data found.")
+
