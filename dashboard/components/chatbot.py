@@ -6,11 +6,11 @@ import threading
 from collections import deque
 from google.genai import types
 
-from dashboard.utils.gemini_service import (
+from utils.gemini_service import (
     client, MODEL, generate_response, explain_results
 )
 
-from dashboard.utils.text_to_sql import execute_data_question
+from utils.text_to_sql import execute_data_question
 
 
 # Identify Question Type and Resolve Follow-up Questions
@@ -264,6 +264,7 @@ def render_chatbot():
             })
 
         st.rerun()
+
 
 
 
