@@ -1,4 +1,4 @@
-# Import Required Libraries
+﻿# Import Required Libraries
 
 import streamlit as st
 import pandas as pd
@@ -555,9 +555,20 @@ try:
 
         render_monitoring()
 
+    # =====================================
+    # AI ASSISTANT
+    # =====================================
+
+    elif page == "AI Assistant":
+
+        from components.chatbot import render_chatbot
+
+        render_chatbot()
+
     # Dashboard Status
 
-    st.sidebar.success("Athena Query Successful")
+    if page != "AI Assistant":
+        st.sidebar.success("Athena Query Successful")
 
     st.sidebar.caption(
         "Page loaded: "
