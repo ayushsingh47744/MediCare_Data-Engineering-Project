@@ -1,14 +1,14 @@
-# MediCare | Healthcare analytics with Databricks and AWS
+# MediCare | Healthcare analytics with AWS Glue and Amazon Athena
 
-[**Open the live dashboard**](https://medicare-dzfw.onrender.com/) · [Architecture](#architecture) · [Pipeline runs](#pipeline-runs) · [Run locally](#run-locally) · [Dataset](https://www.kaggle.com/datasets/prasad22/healthcare-dataset)
+[**Open the live dashboard**](https://medicare-dzfw.onrender.com/) · [Architecture](#architecture) · [Pipeline runs](#pipeline-runs) · [AI Assistant](#ai-assistant) · [Run locally](#run-locally) · [Dataset](https://www.kaggle.com/datasets/prasad22/healthcare-dataset)
 
-MediCare turns 55,500 synthetic hospital records into **54,860 validated admissions**. It tracks which rows were removed, checks that the data model preserves the admission count, and publishes nine reporting tables for a Streamlit dashboard.
+MediCare turns **55,500 synthetic hospital records** into **54,860 validated admissions**. Two AWS Glue jobs use PySpark to clean the data and build nine reporting tables in Amazon S3. The Streamlit dashboard and Gemini AI Assistant both use Amazon Athena to query those tables.
 
-[![MediCare dashboard showing admission counts, billing, average stay and monthly trends](docs/images/dashboard.webp)](https://medicare-dzfw.onrender.com/)
+[![MediCare Analytics showing 54,860 admissions, 39,815 hospitals, an average stay of 15.50 days and monthly trends](docs/images/dashboard.webp)](https://medicare-dzfw.onrender.com/)
 
 ## What the dashboard answers
 
-How much of the hospital workload came from emergency admissions? The sample contains **18,070 emergency admissions** across all hospitals, roughly one in three admissions. Elective admissions had the highest total billing, while emergency admissions had the longest average stay.
+How much of the hospital workload came from emergency admissions? The sample contains **18,070 emergency admissions**, about one in three admissions. Elective admissions had the highest total billing, while emergency admissions had the longest average stay.
 
 | Admission type | Admissions | Total billed | Average stay |
 | --- | ---: | ---: | ---: |
@@ -17,48 +17,42 @@ How much of the hospital workload came from emergency admissions? The sample con
 | Emergency | 18,070 | 461,708,986.60 | 15.58 days |
 | **Overall** | **54,860** | **1,404,121,599.97** | **15.50 days** |
 
-The dashboard also shows monthly trends and lets readers explore hospitals, doctors, patient groups, medical conditions, insurers and lab results. Billing represents amounts recorded in the synthetic dataset. It does not establish payments received or real hospital performance.
+Open **Monthly Trends** to compare billing and admissions over time. The other views break down results by hospital, doctor, patient group, medical condition, insurer and lab result. Billing represents amounts recorded in the synthetic dataset. It does not establish payments received or real hospital performance.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
     CSV["Kaggle healthcare CSV"] --> P["Profile with Python and pandas"]
-    P -->|Boto3 upload| Raw["S3 raw archive"]
-    P -->|Manual CSV upload| V["Databricks volume"]
-    subgraph Job["Databricks ETL job"]
-        V --> B["Bronze · preserve raw rows"]
-        B --> S["Silver · clean and deduplicate"]
-        S --> R["Rejected rows"]
-        S --> Q["Validate clean records"]
-        Q --> M["Model admissions and dimensions"]
-        M --> G["Build nine Gold summaries"]
-        G --> E["Export Snappy Parquet"]
+    P -->|Boto3 upload| B["Bronze · Original CSV in S3"]
+    subgraph ETL["AWS Step Functions · MediCare-ETL-Pipeline"]
+        J1["Glue job 1 · Bronze to Silver"] --> S["Silver · Validated admissions in S3"]
+        S --> J2["Glue job 2 · Silver to Gold"]
     end
-    E -->|Manual download and AWS CLI sync| S3["S3 Gold"]
-    S3 --> C["AWS Glue crawler"]
-    C --> D["Glue Data Catalog"]
+    B --> J1
+    J1 -->|Invalid rows| R["Rejected records in S3"]
+    J2 --> G["Gold · Nine Parquet tables in S3"]
+    G --> C["AWS Glue Crawler"]
+    C --> D["AWS Glue Data Catalog"]
     D -->|Table definitions| A["Amazon Athena"]
-    S3 -->|Parquet data| A
-    A --> UI["Streamlit on Render"]
-    SF["Step Functions validation"] -->|Run SQL and check result| A
-    SF -->|Execution history| UI
-    S3 -->|File timestamps and sizes| UI
+    G -->|Parquet data| A
+    A -->|PyAthena| UI["Streamlit dashboard on Render"]
+    A -->|Query results| AI["AI Assistant · Gemini and SQLGlot"]
 ```
 
-**Refresh boundary.** The Databricks job ends at the Parquet export. Publishing the files to S3 is a separate manual step. The AWS validation workflow checks the data already in S3. A successful validation alone cannot confirm that the latest Databricks export was uploaded.
+**How the reports refresh.** Step Functions runs both Glue jobs in order. The second job writes the Gold files directly to S3, so there is no manual export or upload. When the schema and file locations stay the same, Athena can read the updated files using the existing table definitions.
 
 ## From raw rows to reporting tables
 
 | Stage | What happens | Why it matters |
 | --- | --- | --- |
-| Profiling and ingestion | Python and pandas inspect the 15 source columns. Boto3 archives the CSV in S3. | The original batch remains available for comparison. |
-| Bronze | PySpark loads the CSV into a Delta table in Databricks. | Cleaning can be repeated from the same input. |
-| Silver | The job trims text, converts numeric fields, checks dates and separates rejected records. | Invalid records remain available for investigation. |
-| Quality checks | The job reconciles counts before and after cleaning. | Every source row must be accounted for. |
-| Dimensional modeling | The job builds one fact table and six dimensions. | A single admission can be analyzed by hospital, condition or date. |
-| Gold | PySpark calculates reporting metrics and exports compressed Parquet files. | Athena can read the columns needed for each dashboard query. |
-| Catalog and serving | The Glue crawler registers schemas and S3 locations. Athena runs SQL over those files. | Streamlit and Plotly present the same published results to dashboard users. |
+| Profiling and ingestion | Python and pandas inspect the 15 source columns. A Boto3 script checks the file checksum and uploads the CSV to S3. | An unchanged file can be skipped on a repeat upload. |
+| Bronze | The original CSV stays in `bronze/healthcare/`. The first Glue job reads it into a PySpark DataFrame. | The same batch can be processed again if a cleaning rule changes. |
+| Silver | PySpark removes duplicates, standardizes dates and text, converts numeric fields and calculates length of stay. | Clean records go to `silver/healthcare/`. Rejected records remain available for review. |
+| Quality checks | The first job reconciles the clean, duplicate and rejected counts against the input. | Every input row must be accounted for before the Gold job starts. |
+| Dimensional modeling | The second Glue job builds one fact table and six dimensions. | Each admission can be analyzed by hospital, condition or date. |
+| Gold | The same job calculates reporting metrics and writes nine compressed Parquet tables under `gold/healthcare/`. | Athena can read just the columns a query needs. |
+| Catalog and reporting | The Glue crawler registers the table definitions and S3 locations in the Glue Data Catalog. | The dashboard and chatbot query the same tables through Athena. |
 
 ### Data quality results
 
@@ -69,9 +63,8 @@ flowchart TD
 | Rejected after deduplication | 106 |
 | Clean Silver records | 54,860 |
 | Rows in `fact_admissions` | 54,860 |
-| Null values across seven checked foreign keys | 0 |
 
-**55,500 − 534 − 106 = 54,860.** The pipeline retained 98.85% of the input. Counting the original CSV rows as admissions would have overstated the validated total by 640.
+**55,500 − 534 − 106 = 54,860.** The pipeline retained 98.85% of the input. Counting every CSV row as an admission would have overstated the validated total by 640.
 
 ### Star schema
 
@@ -100,23 +93,28 @@ The Glue database `medicare_gold_db` exposes nine tables under the S3 prefix `go
 
 ## Pipeline runs
 
-### Databricks ETL
+### AWS Glue ETL jobs
 
-The rightmost run shows all six tasks completing successfully. The job processes the raw batch, validates the clean records, builds the model and exports the reporting tables.
-
-![Databricks run history showing six successful tasks in the latest displayed run](docs/images/databricks.webp)
+| Job | Input | Output |
+| --- | --- | --- |
+| [MediCare_Bronze_To_Silver](aws/glue/MediCare_Bronze_To_Silver.py) | Original CSV in S3 | Clean admissions, rejected records and quality counts |
+| [MediCare_Silver_To_Gold](aws/glue/MediCare_Silver_To_Gold.py) | Validated Silver records | Star schema and nine Gold tables in Parquet format |
 
 ### AWS Step Functions
 
-The validation workflow runs an Athena query and retrieves its results. A Choice state evaluates the returned value. The highlighted path reached **Pipeline Success**. Query errors and an unmet validation condition lead to **Pipeline Failed**.
+The **MediCare-ETL-Pipeline** state machine generates one run ID and passes it to both Glue jobs as `--RUN_ID`. It waits for Bronze to Silver to succeed before starting Silver to Gold. The green path below shows a successful run.
 
-![AWS Step Functions execution following the successful Athena validation branch](docs/images/step-functions.webp)
+[![AWS Step Functions execution showing Generate Run ID, Bronze To Silver, Silver To Gold and Pipeline Completed in green, with both failure paths leading to Notify Failure](docs/images/step-functions.webp)](docs/images/step-functions.webp)
 
-The monitoring page shows recent Step Functions runs, execution durations and S3 file age. It compares the current Athena admission total with the stored baseline of 54,860. The duplicate and rejection counts are fixed values from the original Databricks run.
+If either job fails, Step Functions sends the run ID to Amazon SNS for an email alert and marks the execution as failed. A failure in the first job skips the second job.
+
+- **Start a run.** Use the Step Functions console or the admin-protected **Run ETL Pipeline** button in **Pipeline Monitoring**. A one-time EventBridge Scheduler execution was used for testing.
+- **Monitor a run.** Inspect the execution history, duration, status and S3 Gold file timestamps. Opening the dashboard does not start the Glue jobs.
+- **Check the published data.** The monitoring page compares the admission count in Athena with the original baseline of 54,860. The duplicate and rejection counts describe the original sample.
 
 ### Reproduce the totals in Athena
 
-Run this query against the published Gold data. It compares the dashboard overview with the sum of the three admission categories.
+This query compares the overview with the sum of the three admission categories.
 
 ```sql
 WITH by_type AS (
@@ -134,9 +132,21 @@ CROSS JOIN by_type AS t;
 
 For the published sample, both counts should be **54,860** and both billing totals should be **1,404,121,599.97**.
 
+## AI Assistant
+
+The Streamlit chatbot uses Gemini to identify the question type. It can explain a general concept such as AWS Glue directly. For a data question, it uses the Gold table names, columns and data types from the Glue Data Catalog to generate SQL. SQLGlot checks the query before Athena runs it.
+
+| Try asking | Result from the sample |
+| --- | --- |
+| What is the total number of admissions? | **54,860** admissions |
+| Which five months have the highest total billing? | October 2019 ranks first at **25,736,375.20**. |
+| Show only the top two. | The assistant keeps the previous ranking and returns October 2019 and August 2020. |
+
+The chatbot accepts read-only `SELECT` queries and limits results to 100 rows. The project's Athena `primary` workgroup also has a **100 MiB scan limit per query**. The row limit controls the size of the answer, while the scan limit controls how much data Athena reads.
+
 ## Run locally
 
-The [hosted dashboard](https://medicare-dzfw.onrender.com/) is the simplest way to explore the project. Running a separate instance requires access to a populated Glue catalog, the underlying S3 files and an Athena query results location. Pipeline monitoring also needs an AWS Step Functions state machine.
+[Open the hosted dashboard](https://medicare-dzfw.onrender.com/) to explore the sample. A local instance needs AWS access to the populated Glue catalog, S3 Gold files and an Athena results location. Pipeline monitoring uses the Step Functions state machine. The AI Assistant needs a Gemini API key.
 
 ### 1. Clone the repository
 
@@ -155,17 +165,21 @@ if (Test-Path dashboard/requirements.txt) {
 
 ### 2. Configure the dashboard
 
-Use your own AWS credentials through a local AWS profile or deployment secrets. Start from `.env.example` and check the Athena connection settings in `dashboard/utils/athena_connection.py`. Point the connection at your Glue database and a writable Athena results location.
+Use a local AWS profile or deployment secrets for AWS credentials. Start from `.env.example` and configure these values for your environment.
 
-| Monitoring variable | Value |
+| Variable | Value |
 | --- | --- |
 | `AWS_REGION` | AWS region for the deployment, such as `ap-southeast-2` |
+| `ATHENA_DATABASE` | `medicare_gold_db` |
+| `ATHENA_OUTPUT_LOCATION` | Writable S3 location for Athena query results, such as `s3://your-bucket/athena-results/` |
+| `ATHENA_WORKGROUP` | `primary` for the current deployment |
 | `GOLD_BUCKET` | S3 bucket name without the `s3://` prefix |
 | `GOLD_PREFIX` | `gold/healthcare/` |
-| `STEP_FUNCTION_ARN` | ARN of the validation state machine |
-| `ADMIN_PASSWORD` | Optional secret for starting validation from the dashboard. Leave unset to disable the control. |
+| `STEP_FUNCTION_ARN` | ARN of the `MediCare-ETL-Pipeline` state machine |
+| `ADMIN_PASSWORD` | Optional password for starting ETL runs from the dashboard. Leave unset to disable the control. |
+| `GEMINI_API_KEY` | Gemini API key for the AI Assistant |
 
-Keep credentials and local environment files out of Git. Grant execution access only when the deployment needs to start the validation workflow.
+Keep `.env` and secrets out of Git. On Render, set the environment variables in the web service settings. Grant permission to start Step Functions executions only to deployments that need that control.
 
 ### 3. Launch Streamlit
 
@@ -177,9 +191,9 @@ python -m streamlit run dashboard/app.py
 
 ## Next improvements
 
-- Automate the transfer from Databricks to S3 and verify the published batch before refreshing the dashboard.
-- Store quality results for each batch so the monitoring page can show changes in rejection rates over time.
-- Check for unmatched dimension keys and duplicate fact rows in addition to the existing count and null checks.
+- Save quality counts by run ID so the monitoring page can show changes in rejection rates over time.
+- Compare the published Gold totals with the Silver count from the same run when a new dataset arrives.
+- Test the chatbot against a set of known Athena results, including follow-up questions about billing and admissions.
 
 ---
 
