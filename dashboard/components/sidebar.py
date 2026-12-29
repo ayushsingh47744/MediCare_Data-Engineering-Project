@@ -1,4 +1,4 @@
-# ==========================================
+﻿# ==========================================
 # IMPORT REQUIRED LIBRARIES
 # ==========================================
 
@@ -47,7 +47,8 @@ def render_sidebar():
                 "Admission Analytics",
                 "Monthly Trends",
                 "Laboratory Analytics",
-                "Pipeline Monitoring"
+                "Pipeline Monitoring",
+                "AI Assistant"
             ],
 
             icons=[
@@ -60,7 +61,8 @@ def render_sidebar():
                 "clipboard-data",
                 "graph-up-arrow",
                 "clipboard2-pulse",
-                "activity"
+                "activity",
+                "robot"
             ],
 
             default_index=0,
