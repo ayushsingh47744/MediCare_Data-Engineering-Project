@@ -1,7 +1,7 @@
 ﻿# Import required modules
 from google.genai import types
-from dashboard.utils.gemini_service import client, MODEL
-from dashboard.utils.schema_context import get_schema_context
+from utils.gemini_service import client, MODEL
+from utils.schema_context import get_schema_context
 
 # Generate SQL from natural language
 def generate_sql(question):
@@ -69,8 +69,8 @@ Generate the SQL query.
 # Import SQL validation and Athena modules
 import sqlglot
 from sqlglot import exp
-from dashboard.utils.schema_context import ALLOWED_TABLES, DATABASE
-from dashboard.utils.athena_connection import run_query
+from utils.schema_context import ALLOWED_TABLES, DATABASE
+from utils.athena_connection import run_query
 
 
 # Validate generated SQL
@@ -179,6 +179,7 @@ def execute_data_question(question):
     result = run_query(validated_sql)
 
     return validated_sql, result
+
 
 
 
